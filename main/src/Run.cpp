@@ -5,6 +5,7 @@
 #include "esp_timer.h"
 #include <cstdint>
 #include <cmath>
+#include "driver/pulse_cnt.h"
 
 /*
   * GPIO LIST *
@@ -20,8 +21,8 @@
   - GPIO23 (모터)
   - GPIO25 (모터)
   - GPIO26 (모터)
-  - GPIO27 (흡입 모터 DIR, 0 & 1로 동작 방향 결정)
-  - GPIO32 (흡입 모터 PWM)
+  - GPIO27 (흡입 모터 DIR, 0 & 1로 동작 방향 결정) | 엔코더 A와 중복 사용
+  - GPIO32 (흡입 모터 PWM) | 엔코더 B와 중복 사용
   GPIO33
  */
 
@@ -69,7 +70,7 @@ Run::Run() {
   heading_last_us = esp_timer_get_time();
 }
 
-void Run::HC_SRO4() {
+HC_Result Run::HC_SRO4() {
   // 1번 초음파 센서 측정
   gpio_set_level(HC1_TRIG, 1);
   esp_rom_delay_us(10);
@@ -143,6 +144,13 @@ void Run::HC_SRO4() {
   // 양 옆 측정 결과 출력
   std::cout << "L: " << hc1_distance << "  " << "F: " << hc3_distance << "  " << "R: " << hc2_distance << std::endl;
 
+  HC_Result hc_result {
+    .hc1 = hc1_distance,
+    .hc2 = hc2_distance,
+    .hc3 = hc3_distance,
+  };
+
+  return hc_result;
 }
 
 void Run::MPU_6050() {
@@ -160,4 +168,37 @@ void Run::MPU_6050() {
   if (heading < 0.0) heading += 360.0;
 
   std::cout << "Heading: " << heading << std::endl;
+}
+
+constexpr float COUNTS_PER_REV = 1920.0f;  // 출력축 1회전당 count
+
+void Run::FIT0450() {
+  pcnt_unit_config_t unit_cfg = {};
+  unit_cfg.high_limit = 32767;
+  unit_cfg.low_limit  = -32768;
+  unit_cfg.flags.accum_count = true; // 오버플로 누적 (true)
+  pcnt_unit_handle_t unit;
+  pcnt_new_unit(&unit_cfg, &unit);
+
+  pcnt_chan_config_t ch_cfg = {};
+  ch_cfg.edge_gpio_num  = GPIO_NUM_27;
+  ch_cfg.level_gpio_num = GPIO_NUM_32;
+  pcnt_channel_handle_t ch;
+  pcnt_new_channel(unit, &ch_cfg, &ch);
+  pcnt_channel_set_edge_action(ch, PCNT_CHANNEL_EDGE_ACTION_DECREASE, PCNT_CHANNEL_EDGE_ACTION_INCREASE);
+  pcnt_channel_set_level_action(ch, PCNT_CHANNEL_LEVEL_ACTION_KEEP, PCNT_CHANNEL_LEVEL_ACTION_INVERSE);
+
+  pcnt_unit_add_watch_point(unit, 32767); // 상한 워치포인트
+  pcnt_unit_add_watch_point(unit, -32768); // 하한 워치포인트
+
+  pcnt_unit_enable(unit);
+  pcnt_unit_clear_count(unit); // 워치포인트 적용
+  pcnt_unit_start(unit);
+
+  while (true) {
+    vTaskDelay(pdMS_TO_TICKS(100));
+    int count;
+    pcnt_unit_get_count(unit, &count);
+    std::cout << "count=" << count << "  turns=" << count / COUNTS_PER_REV << std::endl;
+  }
 }
