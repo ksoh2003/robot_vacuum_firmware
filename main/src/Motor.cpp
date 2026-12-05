@@ -7,8 +7,8 @@
 #define MOTOR_RIGHT GPIO_NUM_25
 #define MOTOR_MAIN GPIO_NUM_26
 
-#define PWM_PIN GPIO_NUM_32   // MD10C의 PWM 핀과 연결
-#define DIR_PIN GPIO_NUM_27   // MD10C의 DIR 핀과 연결
+#define PWM_PIN GPIO_NUM_18   // MD10C의 PWM 핀과 연결
+#define DIR_PIN GPIO_NUM_19   // MD10C의 DIR 핀과 연결
 
 #define PWM_FREQ  20000       // 20kHz (MD10C 최대치)
 #define DUTY_100  1024        // 10비트 해상도에서 100%

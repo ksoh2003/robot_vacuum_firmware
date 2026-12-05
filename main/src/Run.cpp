@@ -7,39 +7,16 @@
 #include <cmath>
 #include "driver/pulse_cnt.h"
 
-/*
-  * GPIO LIST *
-  - GPIO4
-  - GPIO13
-  - GPIO14
-  - GPIO16
-  - GPIO17
-  - GPIO18
-  - GPIO19
-  - GPIO21
-  - GPIO22
-  - GPIO23 (모터)
-  - GPIO25 (모터)
-  - GPIO26 (모터)
-  - GPIO27 (흡입 모터 DIR, 0 & 1로 동작 방향 결정) | 엔코더 A와 중복 사용
-  - GPIO32 (흡입 모터 PWM) | 엔코더 B와 중복 사용
-  GPIO33
- */
-
-#define SWITCH GPIO_NUM_4
-#define HC1_TRIG GPIO_NUM_13
-#define HC1_ECHO GPIO_NUM_14
-#define HC2_TRIG GPIO_NUM_16
-#define HC2_ECHO GPIO_NUM_17
-#define HC3_TRIG GPIO_NUM_18
-#define HC3_ECHO GPIO_NUM_19
-#define MPU_SDA GPIO_NUM_21
-#define MPU_SCL GPIO_NUM_22
-#define VM_DIR GPIO_NUM_27
-#define VM_PWM GPIO_NUM_32
+#define HC1_TRIG GPIO_NUM_4
+#define HC1_ECHO GPIO_NUM_34
+#define HC2_TRIG GPIO_NUM_13
+#define HC2_ECHO GPIO_NUM_35
+#define HC3_TRIG GPIO_NUM_14
+#define HC3_ECHO GPIO_NUM_36
+#define MPU_SDA GPIO_NUM_16
+#define MPU_SCL GPIO_NUM_17
 
 Run::Run() {
-  gpio_reset_pin(SWITCH);
   gpio_reset_pin(HC1_TRIG);
   gpio_reset_pin(HC1_ECHO);
   gpio_reset_pin(HC2_TRIG);
@@ -49,7 +26,6 @@ Run::Run() {
   gpio_reset_pin(VM_DIR);
   gpio_reset_pin(VM_PWM);
 
-  gpio_set_direction(SWITCH, GPIO_MODE_INPUT);
   gpio_set_direction(HC1_TRIG, GPIO_MODE_OUTPUT);
   gpio_set_direction(HC1_ECHO, GPIO_MODE_INPUT);
   gpio_set_direction(HC2_TRIG, GPIO_MODE_OUTPUT);
