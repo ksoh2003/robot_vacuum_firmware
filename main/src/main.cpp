@@ -28,7 +28,6 @@ void RunMotor(void* parameter) {
   }
 }
 
-
 extern "C" void app_main() {
   std::cout << "Start Logic" << std::endl;
   i2cdev_init();

@@ -1,0 +1,8 @@
+.vscode/
+build/
+main/CMakeLists.txt
+main/idf_component.yml
+managed_components/
+CMakeLists.txt
+dependencies.lock
+sdkconfig
