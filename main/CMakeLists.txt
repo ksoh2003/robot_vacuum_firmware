@@ -2,8 +2,12 @@ idf_component_register(
         SRCS
             "src/main.cpp"
             "src/Map.cpp"
-            "src/Run.cpp"
+            "src/MapStorage.cpp"
             "src/Motor.cpp"
+            "src/Sensor.cpp"
+            "src/RobotMove.cpp"
+            "src/RobotMapping.cpp"
+            "src/RobotCleaning.cpp"
         INCLUDE_DIRS
             "include"
         PRIV_REQUIRES
@@ -13,4 +17,6 @@ idf_component_register(
             esp_driver_i2c
             esp_driver_ledc
             esp_driver_pcnt
+            esp_partition
+            heap
 )

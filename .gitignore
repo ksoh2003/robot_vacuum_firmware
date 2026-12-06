@@ -1,8 +1,11 @@
 .vscode/
 build/
 main/CMakeLists.txt
+main/src/vc140.pdb
 main/idf_component.yml
 managed_components/
 CMakeLists.txt
 dependencies.lock
 sdkconfig
+partitions.csv
+sdkconfig.defaults
